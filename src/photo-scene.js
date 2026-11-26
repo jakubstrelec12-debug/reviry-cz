@@ -72,8 +72,9 @@ export class LakeScene{
  splash(index){const target=this.targets?.[index]||this.target;if(target)this.ripples.push({...target,time:this.clock,distance:this.game.rods?.[index]?.distance||this.game.distance||20});this.ripples=this.ripples.slice(-6);}
  scatterFeed(index,landing=null){const target=landing?waterPoint(this.width,this.height,this.waterTop,landing.distance,landing.angle-this.yaw,this.shoreTop):this.targets?.[index]||this.target;if(target)this.feedThrow={time:this.clock,start:{x:this.width*.25,y:this.height},end:{...target},distance:landing?.distance||this.game.rods?.[index]?.distance||this.game.distance||20};}
  cachePhotograph(){
-  const key=[this.yaw.toFixed(3),this.pitch.toFixed(3),this.width,this.height,this.photo.src,this.wideView].join('/');if(key===this.lastView)return;
+  const key=[this.yaw.toFixed(3),this.pitch.toFixed(3),this.width,this.height,this.photo.src,this.venueId,this.wideView].join('/');if(key===this.lastView)return;
   this.station=stationFor(this.venueId);this.stationImage=this.stationImages[Object.keys(STATIONS).find(key=>STATIONS[key]===this.station)];this.bankLayout=stationLayout(this.width,this.height,this.stationImage,this.station);this.shoreTop=this.bankLayout.shoreTop;
+  this.cacheBank();
   const [rx,ry,rw,rh]=this.photo.crop||[0,0,1,1],iw=this.image.width,ih=this.image.height;
   // A shoreline photograph must not become a telephoto view on a tall phone.
   const wide=this.height>this.width&&(this.wideView||this.photo.preserveScale===true);
@@ -97,6 +98,34 @@ export class LakeScene{
    this.bctx.drawImage(this.image,p.sx,p.sy,p.sw,p.sh,0,photoY,this.width,viewHeight);
   }
   this.waterTop=clamp((ih*this.photo.waterStart-p.sy)*p.scale+photoY,0,this.height);this.lastView=key;
+ }
+ // Compose the existing photographic foreground once per view, not per frame.
+ cacheBank(){
+  const w=this.width,h=this.height,b=this.bankLayout;
+  const profiles={
+   vajgar:[1.06,1.02,.04,0],jarosov:[.94,1.07,-.05,1],vlkov:[1.12,.93,.06,0],
+   hejtman:[.96,1.10,.07,1],stankov:[.89,.94,-.04,0],lipno:[1.04,.86,.05,1],
+   orlik:[.92,.82,-.06,0],hnevkovice:[.98,.97,-.05,0],jordan:[1.07,.92,-.07,1],
+   nezarka3:[.91,1.06,.06,1],luznice10a:[.93,1.12,-.03,0],luznice10b:[1.06,.89,-.06,1],
+   luznice10c:[.96,1.03,.03,1],zadnikouty:[.86,.91,-.07,0],vlkovmala:[1.02,1.03,.03,1]
+  };
+  const [brightness,saturation,offset,flip]=profiles[this.venueId]||[1,1,0,0];
+  const layer=this.bankLayer??=document.createElement('canvas');
+  layer.width=Math.round(w*this.ratio);layer.height=Math.round(h*this.ratio);
+  const c=layer.getContext('2d');c.setTransform(this.ratio,0,0,this.ratio,0,0);
+  const extra=Math.max(1.15,1+Math.abs(offset)*2),bw=b.width*extra;
+  const x=(w-bw)/2+offset*w;
+  c.save();if(flip){c.translate(w,0);c.scale(-1,1);}
+  c.filter=`brightness(${brightness}) saturate(${saturation})`;
+  c.drawImage(this.stationImage,x,b.y,bw,b.height);c.restore();
+  // Wet margin and soft foreground shade follow the existing alpha silhouette.
+  c.globalCompositeOperation='source-atop';
+  const wet=c.createLinearGradient(0,b.shoreTop-24,0,b.shoreTop+Math.max(22,h*.065));
+  wet.addColorStop(0,'rgba(25,36,31,.32)');wet.addColorStop(.45,'rgba(30,40,32,.19)');wet.addColorStop(1,'rgba(30,40,32,0)');
+  c.fillStyle=wet;c.fillRect(0,0,w,h);
+  const shade=c.createLinearGradient(0,h*.83,0,h);
+  shade.addColorStop(0,'rgba(15,22,17,0)');shade.addColorStop(1,'rgba(15,22,17,.17)');
+  c.fillStyle=shade;c.fillRect(0,0,w,h);c.globalCompositeOperation='source-over';
  }
  ellipse(x,y,rx,ry,fill,stroke=null,width=1){const c=this.ctx;c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,Math.PI*2);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke();}}
  line(points,color,width=1){const c=this.ctx;c.beginPath();c.moveTo(points[0].x,points[0].y);for(const p of points.slice(1))c.lineTo(p.x,p.y);c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.stroke();}
@@ -431,7 +460,7 @@ export class LakeScene{
  }
  render(dt,{paused=false}={}){if(!this.image)return;dt=Math.max(0,dt);this.motionFrameDt=Math.min(dt,1/30);this.clock+=dt;const motionDt=paused?0:dt;const rods=this.game.enabledRods||[this.game];for(let i=0;i<rods.length;i++){const g=rods[i],m=this.motionByRod[i]??=new RodPresentation();m.update(g,motionDt);const strikePulse=Math.max(0,1-(g.time-g.lastStrikeAt)/.55),targetPose=Math.max(['held','fight'].includes(g.phase)?.5+m.pump*.4:0,strikePulse*.85);this.poseByRod[i]=mix(this.poseByRod[i],targetPose,1-Math.exp(-motionDt*8));}this.cachePhotograph();this.drawFrame(dt);if(this.signalViews?.length){for(const v of this.signalViews)this.paintSignal(v.index,v.canvas,true);}else this.paintSignal(this.game.activeIndex||0);}
  drawFrame(dt){this.water();this.drawSurface();this.drawLife();this.drawAimAndFeed();this.ctx.save();this.ctx.beginPath();this.ctx.rect(0,this.waterTop,this.width,Math.max(0,this.shoreTop-this.waterTop));this.ctx.clip();this.drawRipples();this.ctx.restore();
-  const bank=this.bankLayout;this.ctx.drawImage(this.stationImage,bank.x,bank.y,bank.width,bank.height);this.metrics.drawImages++;this.metrics.station=this.station.name;
+  this.ctx.drawImage(this.bankLayer,0,0,this.width,this.height);this.metrics.drawImages++;this.metrics.station=this.station.name;
 
   this.drawReeds();
   const session=this.game,rods=session.enabledRods||[session],active=session.activeIndex||0;this.drawCount=rods.length;this.targets=[];this.signals=[];
