@@ -1,0 +1,21 @@
+/* Main menu: responsive, keyboard-accessible, independent of fishing HUD. */
+#intro{background:linear-gradient(90deg,rgba(8,20,20,.94),rgba(8,20,20,.66) 65%,rgba(8,20,20,.25));overflow:auto;align-items:center;justify-content:center}
+#intro .main-menu{width:min(900px,94vw);max-height:94dvh;overflow:auto;box-sizing:border-box;padding:clamp(18px,4vw,42px);border:1px solid rgba(211,228,211,.18);border-radius:22px;background:rgba(13,26,27,.94);box-shadow:0 24px 80px #0006;color:#e9eee5;text-align:left}
+.main-menu .menu-brand{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#a9c4b3;font-size:11px;letter-spacing:.18em}
+.main-menu h2{font-size:clamp(34px,6vw,62px);line-height:1;margin:14px 0 8px;letter-spacing:-.04em;color:#f1f4ed}
+.main-menu h2 em{color:#b7d18b;font-style:normal}
+.main-menu .menu-sub{color:#b2c4bd;font-size:14px;margin:0 0 20px}
+.main-menu .menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.main-menu .menu-tile{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:90px;text-align:left;padding:14px 16px;border-radius:12px;background:#233a36;border:1px solid #ffffff20;color:#eef3e9;cursor:pointer;white-space:normal}
+.main-menu .menu-tile:hover,.main-menu .menu-tile:focus-visible{background:#365149;outline:2px solid #b7d18b}
+.main-menu .menu-tile strong{font-size:17px;letter-spacing:0;text-transform:none}
+.main-menu .menu-tile small{font-size:12px;line-height:1.4;color:#b9cac0;letter-spacing:0;text-transform:none}
+.main-menu .menu-primary{background:#b7d18b;color:#192b20;grid-column:1/-1;min-height:72px}
+.main-menu .menu-primary small{color:#32472e}
+.main-menu .menu-primary:hover,.main-menu .menu-primary:focus-visible{background:#d0e5a8;color:#192b20}
+.main-menu .menu-location{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:12px 0;margin-top:8px;border-top:1px solid #ffffff20;color:#b2c4bd;font-size:12px}
+.main-menu #welcomeTitle{font-size:15px;line-height:1.4;color:#e8efe4;margin:0;font-weight:600;letter-spacing:0}
+.main-menu #welcomeTrip{font-size:12px;white-space:normal;text-align:left;padding:8px 10px}
+.main-menu .menu-foot{font-size:11px;color:#a6b8ae;display:flex;justify-content:space-between;gap:8px;margin-top:8px}
+@media(max-width:520px){#intro .main-menu{width:94vw;padding:18px}.main-menu .menu-grid{grid-template-columns:1fr}.main-menu .menu-tile{min-height:64px;padding:10px 13px}.main-menu .menu-tile strong{font-size:15px}.main-menu .menu-sub{margin-bottom:12px}.main-menu .menu-primary{grid-column:auto}}
+@media(max-height:500px) and (orientation:landscape){#intro .main-menu{padding:14px 22px}.main-menu h2{font-size:32px;margin:7px 0}.main-menu .menu-sub{margin-bottom:9px}.main-menu .menu-tile{min-height:55px;padding:8px 12px}.main-menu .menu-grid{grid-template-columns:repeat(3,1fr)}.main-menu .menu-primary{grid-column:auto}.main-menu .menu-location{padding:6px 0}.main-menu .menu-foot{margin-top:2px}}
