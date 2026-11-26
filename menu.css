@@ -31,3 +31,13 @@
 #venuesOverlay #venuesClose{position:static;flex:none;min-width:44px;min-height:44px;display:grid;place-items:center;border:1px solid #b9c7ad66;border-radius:9px;background:#233a36;padding:0 12px;line-height:1;touch-action:manipulation}
 #venuesBack{min-height:44px;padding:9px 14px;font-size:13px;touch-action:manipulation}
 @media(max-width:650px){#venuesOverlay .venue-shell{max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}}
+
+/* Tournament strip occupies its own row underneath the rods, never the bite magnifier. */
+body.tournament-active #tournamentHud{top:var(--station-note-top,145px);left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));max-width:none;width:auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 10px;border-radius:7px;z-index:4;min-height:36px;background:#142820ed}
+body.tournament-active #tournamentHud.hidden{display:none}
+#tournamentHud #tournamentTable{min-height:32px;width:auto;margin:0;padding:5px 12px;font-size:11px;white-space:nowrap}
+#tournamentHud #tournamentRank{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+body.tournament-active #signalFocus{top:calc(var(--station-note-top,145px) + 52px);bottom:auto}
+body.tournament-active #rodSignals{top:calc(var(--station-note-top,145px) + 52px);bottom:auto}
+body.tournament-active #toast{top:auto;bottom:calc(var(--fishing-hud-height,160px) + 8px);left:12px;transform:none;width:max-content;max-width:calc(100% - 24px);padding:6px 10px;font-size:11px;pointer-events:none;text-align:left;z-index:5}
+@media(orientation:landscape) and (max-height:500px){body.tournament-active #tournamentHud{left:16px;right:auto;width:min(300px,48vw)}body.tournament-active #signalFocus,body.tournament-active #rodSignals{top:85px;bottom:auto}}
