@@ -1,3 +1,4 @@
+import {paintBankDetails} from './bank-detail.js?v=0.25.3';
 import {fightPoint} from './fight-view.js?v=0.25.1';
 import {STATIONS,stationFor,stationLayout} from './stations.js?v=0.25.1';
 import {RodPresentation,environmentAt,handResponse} from './immersion.js?v=0.25.1';
@@ -126,6 +127,7 @@ export class LakeScene{
   const shade=c.createLinearGradient(0,h*.83,0,h);
   shade.addColorStop(0,'rgba(15,22,17,0)');shade.addColorStop(1,'rgba(15,22,17,.17)');
   c.fillStyle=shade;c.fillRect(0,0,w,h);c.globalCompositeOperation='source-over';
+  paintBankDetails(c,w,h,b.shoreTop,this.venueId,this.high);
  }
  ellipse(x,y,rx,ry,fill,stroke=null,width=1){const c=this.ctx;c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,Math.PI*2);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke();}}
  line(points,color,width=1){const c=this.ctx;c.beginPath();c.moveTo(points[0].x,points[0].y);for(const p of points.slice(1))c.lineTo(p.x,p.y);c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.stroke();}
