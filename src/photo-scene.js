@@ -1,3 +1,4 @@
+import {drawCompetitors} from './tournament.js?v=0.26.0';
 import {paintBankDetails} from './bank-detail.js?v=0.25.3';
 import {fightPoint} from './fight-view.js?v=0.25.1';
 import {STATIONS,stationFor,stationLayout} from './stations.js?v=0.25.1';
@@ -464,7 +465,7 @@ export class LakeScene{
  drawFrame(dt){this.water();this.drawSurface();this.drawLife();this.drawAimAndFeed();this.ctx.save();this.ctx.beginPath();this.ctx.rect(0,this.waterTop,this.width,Math.max(0,this.shoreTop-this.waterTop));this.ctx.clip();this.drawRipples();this.ctx.restore();
   this.ctx.drawImage(this.bankLayer,0,0,this.width,this.height);this.metrics.drawImages++;this.metrics.station=this.station.name;
 
-  this.drawReeds();
+  this.drawReeds();drawCompetitors(this.ctx,this.width,this.height,this.shoreTop,this.tournament);
   const session=this.game,rods=session.enabledRods||[session],active=session.activeIndex||0;this.drawCount=rods.length;this.targets=[];this.signals=[];
   for(let i=0;i<rods.length;i++){
    const g=rods[i];this.game=g;this.drawIndex=i;
